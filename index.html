@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Cuestionarios Likert - UNASAM</title>
+    <style>
+        :root {
+            --primary: #16425b;
+            --primary-light: #2f6690;
+            --accent: #3a7ca5;
+            --bg: #f4f7f9;
+            --card: #ffffff;
+            --border: #d9e2ec;
+            --text: #102a43;
+            --muted: #627d98;
+            --success: #2b9348;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+        }
+
+        /* Header */
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 1.25rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 1.35rem;
+            font-weight: 700;
+        }
+
+        header p {
+            font-size: 0.85rem;
+            opacity: 0.85;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 0.5rem;
+            background: rgba(255,255,255,0.1);
+            padding: 0.3rem;
+            border-radius: 8px;
+        }
+
+        .nav-tab {
+            background: transparent;
+            border: none;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: 0.2s;
+        }
+
+        .nav-tab.active {
+            background: white;
+            color: var(--primary);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            margin: 1.5rem auto;
+            padding: 0 1rem;
+        }
+
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            align-items: start;
+        }
+
+        @media (max-width: 960px) {
+            .grid-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Cards & Forms */
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1.25rem;
+            box-shadow: 0 2px 4px rgba(16, 42, 67, 0.04);
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--bg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .badge {
+            font-size: 0.75rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 999px;
+            font-weight: 600;
+        }
+
+        .badge-exo { background: #e0f2fe; color: #0369a1; }
+        .badge-endo { background: #fef3c7; color: #92400e; }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.35rem;
+            color: var(--text);
+        }
+
+        input[type="text"], textarea, select {
+            width: 100%;
+            padding: 0.6rem 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            color: var(--text);
+            background: #fff;
+        }
+
+        input[type="text"]:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(58, 124, 165, 0.15);
+        }
+
+        .row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            padding: 0.55rem 1rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: 0.2s;
+        }
+
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-light); }
+        .btn-outline { background: white; border-color: var(--border); color: var(--text); }
+        .btn-outline:hover { background: var(--bg); }
+        .btn-success { background: var(--success); color: white; }
+        .btn-success:hover { opacity: 0.92; }
+        .btn-danger { background: #fee2e2; color: #b91c1c; padding: 0.3rem 0.6rem; font-size: 0.8rem; }
+        .btn-sm { padding: 0.35rem 0.7rem; font-size: 0.8rem; }
+
+        /* Sociodemographic toggles */
+        .demo-item {
+            background: var(--bg);
+            padding: 0.75rem;
+            border-radius: 8px;
+            margin-bottom: 0.65rem;
+            border: 1px solid var(--border);
+        }
+
+        .demo-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.4rem;
+        }
+
+        /* Indicator & Item boxes */
+        .indicator-box {
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--accent);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            background: #fafcfd;
+        }
+
+        .item-row {
+            display: grid;
+            grid-template-columns: 1fr 160px auto;
+            gap: 0.5rem;
+            align-items: center;
+            margin-top: 0.5rem;
+            background: white;
+            padding: 0.5rem;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+        }
+
+        @media (max-width: 600px) {
+            .item-row { grid-template-columns: 1fr; }
+        }
+
+        .helper-tip {
+            font-size: 0.78rem;
+            color: var(--muted);
+            background: #eef6fb;
+            padding: 0.5rem 0.75rem;
+            border-radius: 6px;
+            margin-bottom: 0.75rem;
+        }
+
+        /* ================= PREVIEW DOCUMENT (ACADEMIC FORMAT) ================= */
+        .preview-wrapper {
+            position: sticky;
+            top: 1rem;
+        }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .paper {
+            background: white;
+            color: #000;
+            padding: 2rem;
+            border: 1px solid #ccc;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 10.5pt;
+            line-height: 1.35;
+        }
+
+        .paper-header {
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .paper-uni {
+            font-weight: bold;
+            font-size: 11pt;
+            text-transform: uppercase;
+        }
+
+        .paper-fac {
+            font-weight: bold;
+            font-size: 10.5pt;
+            margin-bottom: 0.6rem;
+        }
+
+        .paper-title {
+            font-weight: bold;
+            font-size: 11pt;
+            margin-bottom: 0.3rem;
+        }
+
+        .paper-legal {
+            font-style: italic;
+            font-weight: bold;
+            font-size: 9.5pt;
+            margin-bottom: 0.75rem;
+        }
+
+        .paper-intro {
+            text-align: justify;
+            font-size: 9.5pt;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid #000;
+            padding-bottom: 0.6rem;
+        }
+
+        .section-heading {
+            text-align: center;
+            font-weight: bold;
+            font-size: 11pt;
+            margin: 0.9rem 0 0.6rem 0;
+        }
+
+        .demo-preview-block {
+            margin-bottom: 0.65rem;
+            font-size: 9.5pt;
+        }
+
+        .demo-preview-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+            margin-top: 0.25rem;
+            padding-left: 1rem;
+        }
+
+        .checkbox-box {
+            display: inline-block;
+            width: 11px;
+            height: 11px;
+            border: 1px solid #000;
+            margin-right: 4px;
+            vertical-align: middle;
+        }
+
+        /* Likert Table matching UNASAM template */
+        .likert-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 0.5rem;
+            font-size: 9.2pt;
+        }
+
+        .likert-table td {
+            border: 1px solid #000;
+            padding: 0.5rem;
+            vertical-align: middle;
+        }
+
+        .likert-question {
+            width: 48%;
+            text-align: left;
+        }
+
+        .likert-scale-cell {
+            width: 52%;
+            padding: 0.4rem 0.25rem !important;
+        }
+
+        .scale-7-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            gap: 2px;
+        }
+
+        .scale-option {
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .circle-num {
+            width: 24px;
+            height: 24px;
+            border: 1px solid #333;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 8.5pt;
+            margin-bottom: 3px;
+            transition: 0.15s;
+        }
+
+        .scale-option.selected .circle-num {
+            background: #16425b;
+            color: white;
+            border-color: #16425b;
+            font-weight: bold;
+        }
+
+        .scale-label {
+            font-size: 6.5pt;
+            line-height: 1.1;
+            color: #222;
+        }
+
+        /* Modal / Toast */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #102a43;
+            color: white;
+            padding: 0.75rem 1.25rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            display: none;
+            z-index: 1000;
+        }
+
+        .hidden { display: none !important; }
+
+        /* Print Styles */
+        @media print {
+            body { background: white; }
+            header, .editor-column, .toolbar, .toast, footer { display: none !important; }
+            .grid-layout { display: block; }
+            .paper {
+                border: none;
+                box-shadow: none;
+                padding: 0;
+                width: 100%;
+            }
+            .likert-table tr { break-inside: avoid; }
+        }
+
+        footer {
+            text-align: center;
+            padding: 1.5rem;
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin-top: 2rem;
+            border-top: 1px solid var(--border);
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div>
+        <h1>Generador de Cuestionarios Likert (Operacionalización)</h1>
+        <p>Instrumentos cuantitativos para Variables Exógenas y Endógenas • Escuela de Administración y Turismo - UNASAM</p>
+    </div>
+    <div class="nav-tabs">
+        <button class="nav-tab active" id="tab-edit" onclick="switchMode('edit')">1. Diseñar Instrumento</button>
+        <button class="nav-tab" id="tab-apply" onclick="switchMode('apply')">2. Vista Previa / Aplicar</button>
+    </div>
+</header>
+
+<div class="container">
+    <div class="grid-layout" id="main-grid">
+        
+        <!-- COLUMNA IZQUIERDA: EDITOR SIMPLIFICADO -->
+        <div class="editor-column" id="editor-col">
+            
+            <!-- PASO 1: ENCABEZADO Y PERMISO -->
+            <div class="card">
+                <div class="card-title">
+                    <span>Paso 1. Encabezado y Consentimiento (Permiso)</span>
+                    <button class="btn btn-outline btn-sm" onclick="loadExampleData()">Cargar Ejemplo UNASAM</button>
+                </div>
+                <div class="row-2">
+                    <div class="form-group">
+                        <label>Institución / Facultad</label>
+                        <input type="text" id="institucion" value="Universidad Nacional Santiago Antúnez de Mayolo - Facultad de Administración y Turismo" oninput="renderPreview()">
+                    </div>
+                    <div class="form-group">
+                        <label>Población / Sujeto de estudio</label>
+                        <input type="text" id="poblacion" value="Directivos académico-administrativos de las facultades de la UNASAM" oninput="renderPreview()">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Título del Cuestionario</label>
+                    <input type="text" id="titulo" value="Cuestionario sobre la capacidad digital y productividad de los directivos académico administrativos de las facultades de la UNASAM" oninput="renderPreview()">
+                </div>
+                <div class="form-group">
+                    <label>Amparo Legal / Confidencialidad</label>
+                    <input type="text" id="amparo" value="Cuestionario confidencial amparado en el Decreto Legislativo n° 604 – Secreto Estadístico" oninput="renderPreview()">
+                </div>
+                <div class="form-group">
+                    <label>Presentación e Instrucciones (Permiso)</label>
+                    <textarea id="instrucciones" rows="2" oninput="renderPreview()">Estamos realizando un estudio respecto a la capacidad digital y productividad de los directivos académico administrativos de las facultades de la UNASAM. Marque con un aspa (X) o seleccione la alternativa que crea conveniente. No hay respuestas correctas ni incorrectas. Las respuestas serán ANÓNIMAS. Gracias.</textarea>
+                </div>
+            </div>
+
+            <!-- PASO 2: DATOS SOCIODEMOGRÁFICOS -->
+            <div class="card">
+                <div class="card-title">
+                    <span>Paso 2. Datos Generales / Sociodemográficos (Sección I)</span>
+                </div>
+                <p class="helper-tip">La <strong>Categorización</strong> no tiene jerarquía de "más o menos"; clasifica al encuestado según a quién se orienta el estudio.</p>
+                
+                <div id="demo-list"></div>
+            </div>
+
+            <!-- PASO 3: OPERACIONALIZACIÓN (VARIABLES EXÓGENA Y ENDÓGENA) -->
+            <div class="card">
+                <div class="card-title">
+                    <span>Paso 3. Operacionalización de Variables (Sección II)</span>
+                </div>
+                <div class="helper-tip">
+                    <strong>Regla metodológica para los ítems:</strong> Redactar siempre en <strong>tiempo presente</strong>, <strong>primera persona singular</strong> (yo / mi) y sentido <strong>afirmativo</strong>.
+                </div>
+
+                <!-- VARIABLE EXÓGENA -->
+                <div style="margin-bottom: 1.5rem;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+                        <span class="badge badge-exo">VARIABLE EXÓGENA (Independiente / Causa)</span>
+                        <button class="btn btn-outline btn-sm" onclick="addIndicator('exo')">+ Agregar Indicador</button>
+                    </div>
+                    <div class="form-group">
+                        <input type="text" id="var-exo-name" value="Capacidad digital" placeholder="Nombre de la Variable Exógena" oninput="renderPreview()">
+                    </div>
+                    <div id="exo-indicators"></div>
+                </div>
+
+                <hr style="border:0; border-top:1px solid var(--border); margin: 1.25rem 0;">
+
+                <!-- VARIABLE ENDÓGENA -->
+                <div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+                        <span class="badge badge-endo">VARIABLE ENDÓGENA (Dependiente / Efecto)</span>
+                        <button class="btn btn-outline btn-sm" onclick="addIndicator('endo')">+ Agregar Indicador</button>
+                    </div>
+                    <div class="form-group">
+                        <input type="text" id="var-endo-name" value="Productividad laboral" placeholder="Nombre de la Variable Endógena" oninput="renderPreview()">
+                    </div>
+                    <div id="endo-indicators"></div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- COLUMNA DERECHA: VISTA PREVIA LISTA PARA APLICAR -->
+        <div class="preview-wrapper" id="preview-col">
+            <div class="toolbar">
+                <button class="btn btn-primary" onclick="window.print()">🖨️ Imprimir / Guardar PDF</button>
+                <button class="btn btn-success" onclick="copyForForms()">📋 Copiar ítems para Microsoft Forms</button>
+                <button class="btn btn-outline" onclick="generateShareLink()">🔗 Copiar enlace del cuestionario</button>
+                <button class="btn btn-outline" onclick="exportCSV()">📊 Exportar estructura (.CSV)</button>
+            </div>
+
+            <div class="paper" id="questionnaire-paper">
+                <!-- Se renderiza dinámicamente -->
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<footer>
+    Desarrollado por <strong>Luis Fernando Cacha Maguiña</strong> • Escuela de Administración y Turismo - UNASAM
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+    // Escalas Likert del 1 al 7 según los modelos académicos
+    const LIKERT_SCALES = {
+        frecuencia: {
+            name: "Frecuencia (1-7)",
+            labels: ["Nunca", "Casi nunca", "La mayoría de veces no", "A veces", "La mayoría de veces sí", "Casi siempre", "Siempre"]
+        },
+        acuerdo: {
+            name: "Acuerdo (1-7)",
+            labels: ["Totalmente en desacuerdo", "Muy en desacuerdo", "En desacuerdo", "Indiferente", "De acuerdo", "Muy de acuerdo", "Totalmente de acuerdo"]
+        },
+        importancia: {
+            name: "Importancia (1-7)",
+            labels: ["No tiene importancia", "Poco importante", "Medianamente importante", "Indiferente", "Importante", "Muy importante", "Indispensable"]
+        },
+        dominio: {
+            name: "Nivel de dominio (1-7)",
+            labels: ["Nulo", "Pésimo", "Deficiente", "Regular", "Bueno", "Muy bueno", "Excelente"]
+        }
+    };
+
+    // Estado inicial de la aplicación
+    let state = {
+        demographics: [
+            { id: 'sexo', enabled: true, label: 'Sexo', options: 'Femenino, Masculino' },
+            { id: 'tiempo', enabled: true, label: 'Años de labor en la institución', options: '1 a 5 años, 6 a 10 años, 11 a 15 años, 16 años a más' },
+            { id: 'grado', enabled: true, label: 'Grado de instrucción', options: 'Bachiller, Título universitario, Maestría, Doctorado' },
+            { id: 'categoria', enabled: true, label: 'Categoría (Orientación del estudio)', options: 'Decano, Director de Departamento, Director de Escuela' }
+        ],
+        exo: [
+            {
+                id: 'ind_1',
+                name: 'Capacitación y familiarización TIC',
+                items: [
+                    { text: 'La universidad me brinda diversas capacitaciones respecto al uso de las tecnologías de información.', scale: 'frecuencia', selected: null },
+                    { text: 'La universidad me anima a tener un alto grado de familiarización con las tecnologías de información.', scale: 'frecuencia', selected: null }
+                ]
+            },
+            {
+                id: 'ind_2',
+                name: 'Compromiso e iniciativa digital',
+                items: [
+                    { text: 'Estoy firmemente comprometido a utilizar las TIC para respaldar mi trabajo académico y administrativo.', scale: 'acuerdo', selected: null },
+                    { text: 'Tengo iniciativa para buscar formas de aprender individualmente el uso de nuevas herramientas digitales.', scale: 'frecuencia', selected: null },
+                    { text: 'El uso de las TIC al realizar mis labores es indispensable para mi gestión.', scale: 'importancia', selected: null }
+                ]
+            }
+        ],
+        endo: [
+            {
+                id: 'ind_3',
+                name: 'Dominio digital y cumplimiento de objetivos',
+                items: [
+                    { text: 'Mi nivel de dominio de la tecnología digital (plataformas, programas, aplicaciones) es óptimo.', scale: 'dominio', selected: null },
+                    { text: 'Durante mi trabajo, cumplo puntualmente mis deberes y responsabilidades según los plazos establecidos.', scale: 'frecuencia', selected: null },
+                    { text: 'Durante mi trabajo, cumplo los objetivos de acuerdo a lo planificado.', scale: 'frecuencia', selected: null }
+                ]
+            }
+        ]
+    };
+
+    // Cargar desde URL si existe parámetro ?data=
+    function loadFromURL() {
+        const params = new URLSearchParams(window.location.search);
+        const encoded = params.get('q');
+        if (encoded) {
+            try {
+                const decoded = JSON.parse(decodeURIComponent(escape(atob(encoded))));
+                document.getElementById('institucion').value = decoded.institucion || '';
+                document.getElementById('poblacion').value = decoded.poblacion || '';
+                document.getElementById('titulo').value = decoded.titulo || '';
+                document.getElementById('amparo').value = decoded.amparo || '';
+                document.getElementById('instrucciones').value = decoded.instrucciones || '';
+                document.getElementById('var-exo-name').value = decoded.exoName || '';
+                document.getElementById('var-endo-name').value = decoded.endoName || '';
+                state = decoded.state;
+                switchMode('apply');
+            } catch (e) {
+                console.error("Error cargando enlace:", e);
+            }
+        }
+    }
+
+    function switchMode(mode) {
+        const editorCol = document.getElementById('editor-col');
+        const mainGrid = document.getElementById('main-grid');
+        document.getElementById('tab-edit').classList.toggle('active', mode === 'edit');
+        document.getElementById('tab-apply').classList.toggle('active', mode === 'apply');
+
+        if (mode === 'apply') {
+            editorCol.classList.add('hidden');
+            mainGrid.style.gridTemplateColumns = '1fr';
+            mainGrid.style.maxWidth = '850px';
+            mainGrid.style.margin = '0 auto';
+        } else {
+            editorCol.classList.remove('hidden');
+            mainGrid.style.gridTemplateColumns = '';
+            mainGrid.style.maxWidth = '';
+            mainGrid.style.margin = '';
+        }
+    }
+
+    // Renderizar controles de Datos Sociodemográficos
+    function renderDemographicsEditor() {
+        const container = document.getElementById('demo-list');
+        container.innerHTML = state.demographics.map((d, idx) => `
+            <div class="demo-item">
+                <div class="demo-header">
+                    <label style="margin:0; display:flex; align-items:center; gap:0.4rem; cursor:pointer;">
+                        <input type="checkbox" ${d.enabled ? 'checked' : ''} onchange="toggleDemo(${idx}, this.checked)">
+                        <span>${d.label}</span>
+                    </label>
+                    <small style="color:var(--muted)">Opciones separadas por coma</small>
+                </div>
+                ${d.enabled ? `
+                    <input type="text" value="${d.options}" oninput="updateDemoOptions(${idx}, this.value)" placeholder="Ej: Opción 1, Opción 2">
+                ` : ''}
+            </div>
+        `).join('');
+    }
+
+    function toggleDemo(idx, checked) {
+        state.demographics[idx].enabled = checked;
+        renderDemographicsEditor();
+        renderPreview();
+    }
+
+    function updateDemoOptions(idx, val) {
+        state.demographics[idx].options = val;
+        renderPreview();
+    }
+
+    // Renderizar Indicadores e Ítems
+    function renderIndicatorsEditor(type) {
+        const container = document.getElementById(`${type}-indicators`);
+        const list = state[type];
+
+        container.innerHTML = list.map((ind, indIdx) => `
+            <div class="indicator-box">
+                <div style="display:flex; gap:0.5rem; align-items:center; margin-bottom:0.5rem;">
+                    <input type="text" value="${ind.name}" placeholder="Nombre del Indicador (Variable observable)" 
+                           oninput="updateIndicatorName('${type}', ${indIdx}, this.value)" style="font-weight:600;">
+                    <button class="btn btn-outline btn-sm" title="Autoredactar ítem en presente, 1ra persona singular y afirmativo" 
+                            onclick="autoDraftItem('${type}', ${indIdx})">✨ Redactar ítem</button>
+                    <button class="btn btn-danger" onclick="removeIndicator('${type}', ${indIdx})">✕</button>
+                </div>
+
+                <div>
+                    ${ind.items.map((item, itemIdx) => `
+                        <div class="item-row">
+                            <input type="text" value="${item.text}" placeholder="Ítem en presente, singular y afirmativo..." 
+                                   oninput="updateItemText('${type}', ${indIdx}, ${itemIdx}, this.value)">
+                            <select onchange="updateItemScale('${type}', ${indIdx}, ${itemIdx}, this.value)">
+                                ${Object.entries(LIKERT_SCALES).map(([key, sc]) => `
+                                    <option value="${key}" ${item.scale === key ? 'selected' : ''}>${sc.name}</option>
+                                `).join('')}
+                            </select>
+                            <button class="btn btn-danger" onclick="removeItem('${type}', ${indIdx}, ${itemIdx})">✕</button>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <button class="btn btn-outline btn-sm" style="margin-top:0.6rem;" onclick="addItem('${type}', ${indIdx})">+ Añadir ítem</button>
+            </div>
+        `).join('');
+    }
+
+    function addIndicator(type) {
+        state[type].push({
+            id: 'ind_' + Date.now(),
+            name: 'Nuevo indicador',
+            items: [
+                { text: 'Aplico adecuadamente los procedimientos establecidos para este indicador en mi labor diaria.', scale: 'frecuencia', selected: null }
+            ]
+        });
+        renderIndicatorsEditor(type);
+        renderPreview();
+    }
+
+    function removeIndicator(type, indIdx) {
+        state[type].splice(indIdx, 1);
+        renderIndicatorsEditor(type);
+        renderPreview();
+    }
+
+    function updateIndicatorName(type, indIdx, val) {
+        state[type][indIdx].name = val;
+        renderPreview();
+    }
+
+    function addItem(type, indIdx) {
+        const indName = state[type][indIdx].name.toLowerCase();
+        state[type][indIdx].items.push({
+            text: `Gestiono de manera efectiva ${indName} en el desarrollo de mis actividades.`,
+            scale: 'frecuencia',
+            selected: null
+        });
+        renderIndicatorsEditor(type);
+        renderPreview();
+    }
+
+    // Generador rápido que cumple: Presente + 1ra persona singular + Afirmativo
+    function autoDraftItem(type, indIdx) {
+        const indName = state[type][indIdx].name.trim() || "este indicador";
+        const templates = [
+            `Utilizo de forma constante ${indName.toLowerCase()} para optimizar mis labores diarias.`,
+            `Dispongo de las condiciones necesarias respecto a ${indName.toLowerCase()} en mi puesto de trabajo.`,
+            `Cumplo eficientemente con los estándares de ${indName.toLowerCase()} establecidos por la institución.`,
+            `Considero que ${indName.toLowerCase()} fortalece directamente mi desempeño diario.`
+        ];
+        const count = state[type][indIdx].items.length;
+        const drafted = templates[count % templates.length];
+
+        state[type][indIdx].items.push({
+            text: drafted,
+            scale: 'frecuencia',
+            selected: null
+        });
+        renderIndicatorsEditor(type);
+        renderPreview();
+        showToast("Ítem generado en presente, singular y afirmativo");
+    }
+
+    function updateItemText(type, indIdx, itemIdx, val) {
+        state[type][indIdx].items[itemIdx].text = val;
+        renderPreview();
+    }
+
+    function updateItemScale(type, indIdx, itemIdx, val) {
+        state[type][indIdx].items[itemIdx].scale = val;
+        renderPreview();
+    }
+
+    function removeItem(type, indIdx, itemIdx) {
+        state[type][indIdx].items.splice(itemIdx, 1);
+        renderIndicatorsEditor(type);
+        renderPreview();
+    }
+
+    // Renderizar Vista Previa Oficial
+    function renderPreview() {
+        const paper = document.getElementById('questionnaire-paper');
+        const institucion = document.getElementById('institucion').value;
+        const titulo = document.getElementById('titulo').value;
+        const amparo = document.getElementById('amparo').value;
+        const instrucciones = document.getElementById('instrucciones').value;
+
+        // Sección I: Datos Sociodemográficos
+        let demoHTML = '';
+        let demoCounter = 1;
+        state.demographics.forEach(d => {
+            if (!d.enabled) return;
+            const opts = d.options.split(',').map(o => o.trim()).filter(Boolean);
+            demoHTML += `
+                <div class="demo-preview-block">
+                    <div><strong>${demoCounter}. ${d.label}:</strong></div>
+                    <div class="demo-preview-options">
+                        ${opts.map(o => `<span><span class="checkbox-box"></span>${o}</span>`).join('')}
+                    </div>
+                </div>
+            `;
+            demoCounter++;
+        });
+
+        // Sección II: Datos de Estudio (Ítems continuos)
+        let itemCounter = 1;
+        let rowsHTML = '';
+
+        ['exo', 'endo'].forEach(type => {
+            state[type].forEach((ind, indIdx) => {
+                ind.items.forEach((item, itemIdx) => {
+                    const scaleObj = LIKERT_SCALES[item.scale] || LIKERT_SCALES.frecuencia;
+                    rowsHTML += `
+                        <tr>
+                            <td class="likert-question">
+                                ${itemCounter}. ${item.text}
+                            </td>
+                            <td class="likert-scale-cell">
+                                <div class="scale-7-grid">
+                                    ${scaleObj.labels.map((lbl, idx) => {
+                                        const val = idx + 1;
+                                        const isSelected = item.selected === val ? 'selected' : '';
+                                        return `
+                                            <div class="scale-option ${isSelected}" onclick="selectLikert('${type}', ${indIdx}, ${itemIdx}, ${val})">
+                                                <div class="circle-num">${val}</div>
+                                                <div class="scale-label">${lbl}</div>
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                    itemCounter++;
+                });
+            });
+        });
+
+        paper.innerHTML = `
+            <div class="paper-header">
+                <div class="paper-uni">${institucion}</div>
+                <div class="paper-title">${titulo}</div>
+                <div class="paper-legal">${amparo}</div>
+            </div>
+
+            <div class="paper-intro">
+                <strong>Presentación e Instrucciones:</strong> ${instrucciones}
+            </div>
+
+            <div class="section-heading">I. Datos sociodemográficos</div>
+            ${demoHTML}
+
+            <div class="section-heading">II. Datos de Estudio</div>
+            <table class="likert-table">
+                <tbody>
+                    ${rowsHTML || '<tr><td colspan="2" style="text-align:center; padding:1rem;">Agrega indicadores e ítems en el panel izquierdo.</td></tr>'}
+                </tbody>
+            </table>
+        `;
+    }
+
+    function selectLikert(type, indIdx, itemIdx, val) {
+        state[type][indIdx].items[itemIdx].selected = val;
+        renderPreview();
+    }
+
+    // Copiar texto limpio para Microsoft Forms / Google Forms
+    function copyForForms() {
+        const titulo = document.getElementById('titulo').value;
+        const instrucciones = document.getElementById('instrucciones').value;
+        let text = `${titulo}\n${instrucciones}\n\n=== SECCIÓN I: DATOS GENERALES ===\n`;
+
+        state.demographics.filter(d => d.enabled).forEach((d, i) => {
+            text += `${i + 1}. ${d.label}\nOpciones: ${d.options}\n\n`;
+        });
+
+        text += `=== SECCIÓN II: DATOS DE ESTUDIO (ESCALA LIKERT 1-7) ===\n`;
+        let qNum = 1;
+        ['exo', 'endo'].forEach(type => {
+            const varName = type === 'exo' ? document.getElementById('var-exo-name').value : document.getElementById('var-endo-name').value;
+            text += `[Variable: ${varName}]\n`;
+            state[type].forEach(ind => {
+                ind.items.forEach(item => {
+                    const scaleLabels = LIKERT_SCALES[item.scale].labels.map((l, idx) => `${idx + 1}=${l}`).join(' | ');
+                    text += `${qNum}. ${item.text}\nEscala: ${scaleLabels}\n\n`;
+                    qNum++;
+                });
+            });
+        });
+
+        navigator.clipboard.writeText(text).then(() => {
+            showToast("✅ Ítems copiados al portapapeles listos para pegar en Microsoft Forms");
+        });
+    }
+
+    // Generar enlace compartible con el cuestionario
+    function generateShareLink() {
+        const payload = {
+            institucion: document.getElementById('institucion').value,
+            poblacion: document.getElementById('poblacion').value,
+            titulo: document.getElementById('titulo').value,
+            amparo: document.getElementById('amparo').value,
+            instrucciones: document.getElementById('instrucciones').value,
+            exoName: document.getElementById('var-exo-name').value,
+            endoName: document.getElementById('var-endo-name').value,
+            state: state
+        };
+        const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+        const url = `${window.location.origin}${window.location.pathname}?q=${encoded}`;
+        navigator.clipboard.writeText(url).then(() => {
+            showToast("🔗 Enlace copiado. Cualquier persona que lo abra verá el cuestionario listo para responder.");
+        });
+    }
+
+    // Exportar CSV con Operacionalización (Variable -> Indicador -> Ítem -> Escala)
+    function exportCSV() {
+        let csv = "\uFEFFTipo_Variable;Variable;Indicador;Numero_Item;Item_Redactado;Escala_Likert\n";
+        let num = 1;
+        ['exo', 'endo'].forEach(type => {
+            const tipoLabel = type === 'exo' ? 'Exogena' : 'Endogena';
+            const varName = type === 'exo' ? document.getElementById('var-exo-name').value : document.getElementById('var-endo-name').value;
+            state[type].forEach(ind => {
+                ind.items.forEach(item => {
+                    csv += `"${tipoLabel}";"${varName}";"${ind.name}";${num};"${item.text.replace(/"/g, '""')}";"${LIKERT_SCALES[item.scale].name}"\n`;
+                    num++;
+                });
+            });
+        });
+
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "Operacionalizacion_Cuestionario_UNASAM.csv";
+        link.click();
+    }
+
+    function loadExampleData() {
+        location.href = window.location.pathname;
+    }
+
+    function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.style.display = 'block';
+        setTimeout(() => { toast.style.display = 'none'; }, 3500);
+    }
+
+    // Inicialización
+    loadFromURL();
+    renderDemographicsEditor();
+    renderIndicatorsEditor('exo');
+    renderIndicatorsEditor('endo');
+    renderPreview();
+</script>
+
+</body>
+</html>
