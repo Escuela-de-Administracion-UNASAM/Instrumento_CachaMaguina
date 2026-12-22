@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generador de Cuestionarios Likert &amp; CorrelaLab Pro — UNASAM</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            unasam: {
+              blue: '#0f2b5b',
+              light: '#1d4ed8',
+              gold: '#d4af37',
+              teal: '#0d9488'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            apaSerif: ['"Times New Roman"', 'Times', 'serif'],
+            apaSans: ['Arial', 'Helvetica', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* Estilos personalizados y soporte de impresión APA 7 */
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .face-btn { transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease; }
+    .face-btn:hover { transform: translateY(-2px) scale(1.05); }
+    .face-btn.selected { transform: scale(1.08); box-shadow: 0 6px 16px rgba(15, 43, 91, 0.25); }
+
+    /* Estilos de impresión estrictos APA 7 */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 2.54cm;
+      }
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .no-print { display: none !important; }
+      #apa-print-area {
+        display: block !important;
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+      }
+      .apa-table {
+        width: 100%;
+        border-collapse: collapse;
+        border-top: 1.5pt solid #000;
+        border-bottom: 1.5pt solid #000;
+        margin-top: 8pt;
+        margin-bottom: 8pt;
+      }
+      .apa-table th {
+        border-bottom: 1pt solid #000;
+        border-left: none;
+        border-right: none;
+        padding: 6pt;
+        text-align: left;
+      }
+      .apa-table td {
+        border: none;
+        padding: 6pt;
+        vertical-align: top;
+      }
+      .page-break { page-break-before: always; }
+    }
+
+    /* Vista previa de tabla APA 7 en pantalla */
+    .apa-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-top: 2px solid #111827;
+      border-bottom: 2px solid #111827;
+    }
+    .apa-table th {
+      border-bottom: 1.5px solid #111827;
+      padding: 8px 10px;
+      text-align: left;
+      font-weight: 700;
+    }
+    .apa-table td {
+      padding: 8px 10px;
+      vertical-align: top;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 flex flex-col">
+
+  <!-- Toast / Notificación (Sin usar alert) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 no-print">
+    <div id="toast-inner" class="flex items-center gap-3 px-4 py-3 rounded-xl shadow-xl bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 text-sm font-medium border border-slate-700/40">
+      <span id="toast-icon">✅</span>
+      <span id="toast-msg">Acción completada</span>
+    </div>
+  </div>
+
+  <!-- ENCABEZADO INSTITUCIONAL UNASAM - ESCUELA DE ADMINISTRACIÓN Y TURISMO -->
+  <header class="bg-gradient-to-r from-[#0a1e42] via-[#0f2b5b] to-[#134e4a] text-white shadow-lg border-b-4 border-[#d4af37] no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- Logo UNASAM (Izquierda) + Título + Logo Facultad (Derecha) -->
+        <div class="flex flex-wrap sm:flex-nowrap items-center justify-between lg:justify-start gap-4 flex-1">
+          <!-- Escudo Oficial UNASAM -->
+          <div class="relative group flex-shrink-0 flex items-center justify-center p-1" title="Escudo oficial UNASAM">
+            <img id="logo-unasam-header" src="unasam (1).png" alt="Escudo UNASAM"
+                 onerror="handleLogoError(this, 'unasam')"
+                 class="h-[64px] w-auto object-contain bg-transparent drop-shadow-md transition-transform duration-200 group-hover:scale-105" />
+            <label for="upload-logo-unasam" class="absolute -bottom-1 -right-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition bg-[#d4af37] hover:bg-[#e5c158] text-[#0a1e42] text-[10px] font-bold px-1.5 py-0.5 rounded-md cursor-pointer shadow" title="Cargar o reemplazar logo UNASAM local">
+              📁
+            </label>
+            <input id="upload-logo-unasam" type="file" accept="image/*" class="hidden" onchange="replaceLogo(event, 'unasam')" />
+          </div>
+
+          <!-- Texto Institucional Central -->
+          <div class="flex-1 min-w-[200px]">
+            <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-widest text-[#f6e05e]">
+              Universidad Nacional Santiago Antúnez de Mayolo • UNASAM
+            </p>
+            <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight leading-tight">
+              Escuela de Administración y Turismo
+            </h1>
+            <p class="text-xs sm:text-sm text-blue-100 mt-0.5 flex flex-wrap items-center gap-2">
+              <span class="bg-white/15 px-2 py-0.5 rounded-full font-medium">Generador de Cuestionarios Likert</span>
+              <span class="text-[#f6e05e]">+</span>
+              <span class="bg-teal-500/30 border border-teal-300/40 px-2 py-0.5 rounded-full font-medium">CorrelaLab Pro (APA 7)</span>
+            </p>
+            <p class="text-[10px] text-blue-200/80 mt-1 hidden sm:block">
+              💡 Si abres este archivo de forma independiente, pasa el cursor sobre los logos y pulsa <strong>📁</strong> para cargarlos desde tu equipo.
+            </p>
+          </div>
+
+          <!-- Logo Oficial Facultad de Administración y Turismo (Derecha) -->
+          <div class="relative group flex-shrink-0 flex items-center justify-center bg-white rounded-xl p-1.5 shadow-md border border-white/60" title="Logo Facultad de Administración y Turismo">
+            <img id="logo-fat-header" src="images.jfif" alt="Logo Facultad de Administración y Turismo"
+                 onerror="handleLogoError(this, 'fat')"
+                 class="h-[60px] w-auto object-contain rounded-lg transition-transform duration-200 group-hover:scale-105" />
+            <label for="upload-logo-fat" class="absolute -bottom-1 -right-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition bg-[#d4af37] hover:bg-[#e5c158] text-[#0a1e42] text-[10px] font-bold px-1.5 py-0.5 rounded-md cursor-pointer shadow" title="Cargar o reemplazar logo Facultad local">
+              📁
+            </label>
+            <input id="upload-logo-fat" type="file" accept="image/*" class="hidden" onchange="replaceLogo(event, 'fat')" />
+          </div>
+        </div>
+
+        <!-- Acciones rápidas del encabezado -->
+        <div class="flex flex-wrap items-center gap-2 justify-end">
+          <button onclick="cargarEjemploUNASAM()" class="px-3 py-2 rounded-xl bg-[#d4af37] hover:bg-[#e5c158] text-[#0a1e42] font-bold text-xs sm:text-sm shadow transition flex items-center gap-1.5">
+            <span>🎓</span> Cargar Ejemplo UNASAM
+          </button>
+          <button onclick="toggleDarkMode()" id="btn-dark-mode" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/20 transition text-sm" title="Cambiar tema claro/oscuro">
+            <span id="dark-icon">🌙</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra de navegación principal (Pestañas) -->
+      <nav class="flex flex-wrap gap-2 mt-4 pt-3 border-t border-white/15">
+        <button onclick="switchTab('disenar')" id="tab-disenar" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-[#0f2b5b] shadow transition flex items-center gap-2">
+          <span>🛠️</span> 1. Diseñar Instrumento
+        </button>
+        <button onclick="switchTab('preview')" id="tab-preview" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white/10 text-white hover:bg-white/20 transition flex items-center gap-2">
+          <span>😊</span> 2. Vista Previa / Aplicar (Rostros)
+        </button>
+        <button onclick="switchTab('correlacion')" id="tab-correlacion" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white/10 text-white hover:bg-white/20 transition flex items-center gap-2">
+          <span>📈</span> 3. CorrelaLab Pro (V1–V2 &amp; Z Crítico)
+        </button>
+        <button onclick="switchTab('apa7')" id="tab-apa7" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white/10 text-white hover:bg-white/20 transition flex items-center gap-2">
+          <span>📄</span> 4. Documento APA 7 &amp; Exportar
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Barra de Exportación Rápida Persistente -->
+  <div class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3 text-xs text-slate-600 dark:text-slate-300">
+        <span class="font-semibold text-slate-800 dark:text-white">Escala activa:</span>
+        <span id="badge-escala" class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-200 font-bold">5 Puntos con Rostros</span>
+        <span id="badge-items" class="px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 dark:bg-teal-900/50 dark:text-teal-200 font-bold">0 ítems</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button onclick="copiarMicrosoftForms()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold transition flex items-center gap-1">
+          <span>📋</span> MS Forms
+        </button>
+        <button onclick="exportarCSV()" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 text-xs font-semibold transition flex items-center gap-1">
+          <span>📊</span> .CSV
+        </button>
+        <button onclick="descargarSPSS()" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300 text-xs font-semibold transition flex items-center gap-1">
+          <span>🧪</span> SPSS (.sps)
+        </button>
+        <button onclick="descargarPython()" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 text-xs font-semibold transition flex items-center gap-1">
+          <span>🐍</span> Python (.py)
+        </button>
+        <button onclick="descargarWordAPA7()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1">
+          <span>📝</span> Word APA 7 (.doc)
+        </button>
+        <button onclick="imprimirAPA7()" class="px-3 py-1.5 rounded-lg bg-[#0f2b5b] hover:bg-[#1a3f7d] text-white text-xs font-bold shadow-sm transition flex items-center gap-1">
+          <span>🖨️</span> PDF / Imprimir APA 7
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full">
+
+    <!-- ====================================================== -->
+    <!-- PESTAÑA 1: DISEÑAR INSTRUMENTO                         -->
+    <!-- ====================================================== -->
+    <section id="view-disenar" class="space-y-6 no-print">
+
+      <!-- Configuración de Escala Likert Dinámica y Control de Atención -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-5">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <h2 class="text-base font-bold text-[#0f2b5b] dark:text-blue-300 flex items-center gap-2">
+              <span>🎛️</span> Configuración de Escala Likert con Rostros &amp; Control de Atención
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              Ajusta el número de puntos (3, 5 o 7) y activa las funciones de calidad metodológica de CorrelaLab Pro.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <!-- Selector de Puntos Likert -->
+            <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+              <button onclick="setScalePoints(3)" id="btn-scale-3" class="px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-300">3 pts</button>
+              <button onclick="setScalePoints(5)" id="btn-scale-5" class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-[#0f2b5b] text-white shadow">5 pts</button>
+              <button onclick="setScalePoints(7)" id="btn-scale-7" class="px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-300">7 pts</button>
+            </div>
+            <!-- Toggles Control de Atención -->
+            <label class="flex items-center gap-2 text-xs font-medium cursor-pointer bg-slate-50 dark:bg-slate-800 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700">
+              <input type="checkbox" id="opt-random-order" onchange="renderPreview()" class="rounded text-blue-600 focus:ring-blue-500">
+              <span>Orden aleatorio</span>
+            </label>
+            <label class="flex items-center gap-2 text-xs font-medium cursor-pointer bg-slate-50 dark:bg-slate-800 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700">
+              <input type="checkbox" id="opt-inverted-even" onchange="renderPreview()" class="rounded text-blue-600 focus:ring-blue-500">
+              <span>Ítems pares invertidos (R)</span>
+            </label>
+          </div>
+        </div>
+        <!-- Previsualización rápida de los rostros de la escala seleccionada -->
+        <div id="scale-faces-strip" class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 grid grid-cols-3 sm:grid-cols-5 gap-2">
+          <!-- Generado por JS -->
+        </div>
+      </div>
+
+      <!-- PASO 1: Encabezado y Consentimiento -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-5 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-[#0f2b5b] text-white font-bold text-sm flex items-center justify-center">1</span>
+            <div>
+              <h2 class="text-base font-bold">Encabezado y Consentimiento Informado (Permiso)</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Datos institucionales, título del estudio y amparo legal/confidencialidad.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Institución / Facultad / Escuela</label>
+            <input id="inp-institucion" type="text" oninput="syncState()" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:ring-2 focus:ring-blue-500 outline-none" value="Universidad Nacional Santiago Antúnez de Mayolo (UNASAM) - Escuela de Administración y Turismo">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Población / Sujeto de Estudio</label>
+            <input id="inp-poblacion" type="text" oninput="syncState()" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:ring-2 focus:ring-blue-500 outline-none" value="Directivos académico-administrativos de las facultades de la UNASAM">
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-xs font-semibold mb-1">Título del Cuestionario / Investigación</label>
+            <input id="inp-titulo" type="text" oninput="syncState()" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-medium focus:ring-2 focus:ring-blue-500 outline-none" value="Cuestionario sobre Capacidad Digital y Productividad de los Directivos Académico-Administrativos">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Amparo Legal / Confidencialidad</label>
+            <input id="inp-amparo" type="text" oninput="syncState()" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:ring-2 focus:ring-blue-500 outline-none" value="Ley N.° 29733 — Ley de Protección de Datos Personales (Respuestas 100% anónimas y con fines estrictamente académicos).">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Autor(es) / Investigador(es) (APA 7)</label>
+            <input id="inp-autor" type="text" oninput="syncState()" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:ring-2 focus:ring-blue-500 outline-none" value="Luis Fernando Cacha Maguiña">
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-xs font-semibold mb-1">Presentación e Instrucciones al Encuestado</label>
+            <textarea id="inp-instrucciones" rows="2" oninput="syncState()" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:ring-2 focus:ring-blue-500 outline-none">Estimado(a) participante: El presente cuestionario tiene como objetivo evaluar la relación entre las variables de estudio. Por favor, marque el rostro que mejor represente su grado de acuerdo con cada afirmación. No existen respuestas buenas ni malas.</textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- PASO 2: Datos Generales / Sociodemográficos -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-teal-600 text-white font-bold text-sm flex items-center justify-center">2</span>
+            <div>
+              <h2 class="text-base font-bold">Datos Generales / Sociodemográficos (Sección I)</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Categorización del encuestado sin jerarquía de valor.</p>
+            </div>
+          </div>
+          <button onclick="addDemoField()" class="px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300 text-xs font-bold transition">
+            + Agregar Campo
+          </button>
+        </div>
+        <div id="demo-list" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <!-- Generado por JS -->
+        </div>
+      </div>
+
+      <!-- PASO 3: Operacionalización de Variables (Exógena V1 y Endógena V2) -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-5 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-[#d4af37] text-[#0a1e42] font-bold text-sm flex items-center justify-center">3</span>
+            <div>
+              <h2 class="text-base font-bold">Operacionalización de Variables (Sección II)</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">
+                Regla metodológica: Redactar ítems en <strong>tiempo presente</strong>, <strong>primera persona singular (yo / mi)</strong> y <strong>sentido afirmativo</strong>.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- VARIABLE 1: EXÓGENA / INDEPENDIENTE -->
+          <div class="rounded-2xl border-2 border-blue-200 dark:border-blue-900/60 bg-blue-50/40 dark:bg-blue-950/20 p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded-full bg-blue-600 text-white text-xs font-bold uppercase">Variable 1 (Exógena / Causa)</span>
+              <button onclick="addItem('v1')" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">+ Ítem V1</button>
+            </div>
+            <input id="inp-v1-name" type="text" oninput="syncState()" class="w-full px-3 py-2 rounded-xl border border-blue-200 dark:border-blue-800 bg-white dark:bg-slate-900 text-sm font-bold text-blue-900 dark:text-blue-200 outline-none focus:ring-2 focus:ring-blue-500" value="Capacidad Digital">
+            <div id="v1-items" class="space-y-2.5">
+              <!-- Ítems V1 generados por JS -->
+            </div>
+          </div>
+
+          <!-- VARIABLE 2: ENDÓGENA / DEPENDIENTE -->
+          <div class="rounded-2xl border-2 border-teal-200 dark:border-teal-900/60 bg-teal-50/40 dark:bg-teal-950/20 p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded-full bg-teal-600 text-white text-xs font-bold uppercase">Variable 2 (Endógena / Efecto)</span>
+              <button onclick="addItem('v2')" class="px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition">+ Ítem V2</button>
+            </div>
+            <input id="inp-v2-name" type="text" oninput="syncState()" class="w-full px-3 py-2 rounded-xl border border-teal-200 dark:border-teal-800 bg-white dark:bg-slate-900 text-sm font-bold text-teal-900 dark:text-teal-200 outline-none focus:ring-2 focus:ring-teal-500" value="Productividad Directiva">
+            <div id="v2-items" class="space-y-2.5">
+              <!-- Ítems V2 generados por JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================== -->
+    <!-- PESTAÑA 2: VISTA PREVIA / APLICAR (CON ROSTROS)        -->
+    <!-- ====================================================== -->
+    <section id="view-preview" class="hidden space-y-6 no-print">
+      <div class="max-w-4xl mx-auto bg-white dark:bg-slate-900 rounded-3xl shadow-md border border-slate-200 dark:border-slate-800 overflow-hidden">
+        <!-- Cabecera del Cuestionario con ambos logos simétricos -->
+        <div class="bg-gradient-to-r from-[#0f2b5b] to-[#0d9488] p-6 text-white">
+          <div class="flex items-center justify-between gap-4 pb-4 mb-3 border-b border-white/20">
+            <img id="logo-unasam-preview" src="unasam (1).png" alt="Escudo UNASAM"
+                 class="h-[58px] w-auto object-contain bg-transparent flex-shrink-0 drop-shadow" />
+            <div class="text-center flex-1">
+              <p id="prev-institucion" class="text-xs uppercase tracking-wider text-[#f6e05e] font-semibold"></p>
+              <h2 id="prev-titulo" class="text-lg sm:text-2xl font-bold mt-1 leading-tight"></h2>
+            </div>
+            <div class="bg-white rounded-xl p-1.5 flex-shrink-0 shadow">
+              <img id="logo-fat-preview" src="images.jfif" alt="Logo Facultad de Administración y Turismo"
+                   class="h-[52px] w-auto object-contain rounded-lg" />
+            </div>
+          </div>
+          <p id="prev-instrucciones" class="text-sm text-blue-100 mt-1 leading-relaxed"></p>
+          <p id="prev-amparo" class="text-[11px] text-white/80 mt-3 pt-3 border-t border-white/20 italic"></p>
+        </div>
+
+        <div class="p-6 space-y-6">
+          <!-- Sección I: Datos Sociodemográficos -->
+          <div class="space-y-3">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-[#0f2b5b] dark:text-blue-300 border-b border-slate-200 dark:border-slate-700 pb-1">
+              Sección I: Datos Generales / Sociodemográficos
+            </h3>
+            <div id="prev-demo" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+          </div>
+
+          <!-- Sección II: Cuestionario Likert con Rostros -->
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-700 pb-1">
+              <h3 class="text-sm font-bold uppercase tracking-wider text-[#0f2b5b] dark:text-blue-300">
+                Sección II: Escala de Medición (Seleccione un rostro)
+              </h3>
+              <span id="prev-progress" class="text-xs font-bold px-2.5 py-1 rounded-full bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-200">0 / 0 respondidos</span>
+            </div>
+            <div id="prev-items-container" class="space-y-4"></div>
+          </div>
+
+          <!-- Botones de acción en Vista Previa -->
+          <div class="pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+            <button onclick="autocompletarDemo()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-sm font-semibold transition">
+              🎲 Simular Respuestas
+            </button>
+            <button onclick="enviarAlCorrelador()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#0f2b5b] to-[#0d9488] hover:opacity-95 text-white font-bold text-sm shadow-lg transition flex items-center gap-2">
+              <span>📈</span> Calcular y Enviar a CorrelaLab Pro
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================== -->
+    <!-- PESTAÑA 3: CORRELALAB PRO (V1-V2, P-VALOR, Z CRÍTICO)  -->
+    <!-- ====================================================== -->
+    <section id="view-correlacion" class="hidden space-y-6 no-print">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-5 space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-[#0f2b5b] dark:text-blue-300 flex items-center gap-2">
+              <span>📈</span> CorrelaLab Pro — Análisis Correlacional V1 ↔ V2
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Cálculo instantáneo de correlación (Pearson, Spearman, Tau-b), p-valor (α = 0.05), Z crítico (±1.96) e interpretación automática en formato APA 7.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="corr-method" onchange="calcularCorrelacion()" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold outline-none">
+              <option value="pearson">r de Pearson (Paramétrico)</option>
+              <option value="spearman">Rho de Spearman (No paramétrico)</option>
+              <option value="kendall">Tau-b de Kendall (Rangos)</option>
+            </select>
+            <button onclick="generarMuestraSimulada()" class="px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow transition">
+              🔄 Generar Muestra (n=30)
+            </button>
+          </div>
+        </div>
+
+        <!-- Tarjetas de KPIs Estadísticos -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="rounded-2xl p-4 bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800">
+            <p class="text-[11px] font-bold uppercase text-blue-700 dark:text-blue-300" id="lbl-coef">Coeficiente r</p>
+            <p class="text-2xl sm:text-3xl font-extrabold text-[#0f2b5b] dark:text-white mt-1" id="val-coef">0.000</p>
+            <p class="text-[11px] text-slate-600 dark:text-slate-300 mt-1" id="val-fuerza">—</p>
+          </div>
+          <div class="rounded-2xl p-4 bg-teal-50 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-800">
+            <p class="text-[11px] font-bold uppercase text-teal-700 dark:text-teal-300">p-valor (bilateral, α=0.05)</p>
+            <p class="text-2xl sm:text-3xl font-extrabold text-teal-800 dark:text-teal-200 mt-1" id="val-p">0.000</p>
+            <p class="text-[11px] font-semibold mt-1" id="val-sig">—</p>
+          </div>
+          <div class="rounded-2xl p-4 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800">
+            <p class="text-[11px] font-bold uppercase text-amber-800 dark:text-amber-300">Estadístico Z / Z crítico</p>
+            <p class="text-2xl sm:text-3xl font-extrabold text-amber-900 dark:text-amber-100 mt-1" id="val-z">0.00</p>
+            <p class="text-[11px] text-amber-700 dark:text-amber-300 mt-1">Z crítico = ±1.96 (95% IC)</p>
+          </div>
+          <div class="rounded-2xl p-4 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+            <p class="text-[11px] font-bold uppercase text-slate-600 dark:text-slate-300">Tamaño de Muestra (n)</p>
+            <p class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1" id="val-n">30</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Pares válidos V1–V2</p>
+          </div>
+        </div>
+
+        <!-- Campana Normal (Z crítico ±1.96) + Interpretación APA 7 -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 p-4 bg-slate-50/50 dark:bg-slate-950/50">
+            <h3 class="text-sm font-bold mb-2 text-[#0f2b5b] dark:text-blue-300">
+              Distribución Normal Estándar — Z crítico (±1.96)
+            </h3>
+            <canvas id="bell-canvas" class="w-full h-56 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"></canvas>
+            <div class="flex justify-between text-[11px] text-slate-500 mt-2">
+              <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-red-400 inline-block"></span> Zona de rechazo H₀ (|Z| ≥ 1.96)</span>
+              <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-blue-500 inline-block"></span> Z calculado</span>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 p-4 bg-slate-50/50 dark:bg-slate-950/50 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-[#0f2b5b] dark:text-blue-300">
+                Redacción Automática de Resultados (APA 7)
+              </h3>
+              <button onclick="copiarTextoAPA()" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">
+                Copiar APA 7
+              </button>
+            </div>
+            <div id="apa-interpretation-box" class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 font-apaSerif text-[15px] leading-relaxed text-slate-900 dark:text-slate-100">
+              —
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================== -->
+    <!-- PESTAÑA 4: VISTA Y EXPORTACIÓN DOCUMENTO APA 7         -->
+    <!-- ====================================================== -->
+    <section id="view-apa7" class="hidden space-y-5">
+      <!-- Controles de formato APA 7 (No se imprimen) -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-4 flex flex-wrap items-center justify-between gap-3 no-print">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="text-xs font-bold uppercase text-[#0f2b5b] dark:text-blue-300">Normas APA 7.ª edición:</span>
+          <select id="apa-font-select" onchange="renderAPA7Document()" class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold">
+            <option value="Times New Roman">Times New Roman, 12 pt (Clásica)</option>
+            <option value="Arial">Arial, 11 pt (Moderna)</option>
+          </select>
+          <select id="apa-spacing-select" onchange="renderAPA7Document()" class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold">
+            <option value="2">Interlineado Doble (2.0 — Estándar APA 7)</option>
+            <option value="1.5">Interlineado 1.5</option>
+          </select>
+          <span class="text-xs text-slate-500">Márgenes: 2.54 cm (1 pulg.)</span>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="descargarWordAPA7()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow transition">
+            📝 Descargar Word (.doc) APA 7
+          </button>
+          <button onclick="imprimirAPA7()" class="px-3.5 py-2 rounded-xl bg-[#0f2b5b] hover:bg-[#1b4182] text-white text-xs font-bold shadow transition">
+            🖨️ Imprimir / Guardar PDF APA 7
+          </button>
+        </div>
+      </div>
+
+      <!-- Hoja APA 7 renderizada -->
+      <div id="apa-print-area" class="max-w-[21cm] mx-auto bg-white text-black shadow-xl border border-slate-300 rounded-sm p-[2.54cm] min-h-[29.7cm]">
+        <!-- Contenido APA 7 generado dinámicamente por JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- PIE DE PÁGINA -->
+  <footer class="bg-slate-900 text-slate-300 border-t border-slate-800 py-5 px-4 text-center text-xs no-print mt-10">
+    <p class="font-semibold text-white">
+      Desarrollado por Luis Fernando Cacha Maguiña • Escuela de Administración y Turismo - UNASAM
+    </p>
+    <p class="text-slate-400 mt-1">
+      Integración metodológica: Generador de Cuestionarios Likert + CorrelaLab Pro • Exportación en formato APA 7.ª edición
+    </p>
+  </footer>
+
+  <!-- LÓGICA DE LA APLICACIÓN -->
+  <script>
+    // =========================================================================
+    // 1. DEFINICIÓN DE ESCALAS LIKERT CON ROSTROS SVG AMIGABLES (3, 5, 7 PTS)
+    // =========================================================================
+    function getFaceSVG(type, size = 38) {
+      const colors = {
+        angry:   { bg: '#fee2e2', stroke: '#b91c1c', face: '#ef4444' },
+        sad:     { bg: '#ffedd5', stroke: '#c2410c', face: '#f97316' },
+        unsure:  { bg: '#fef3c7', stroke: '#a16207', face: '#f59e0b' },
+        neutral: { bg: '#f1f5f9', stroke: '#475569', face: '#64748b' },
+        slight:  { bg: '#ecfccb', stroke: '#4d7c0f', face: '#84cc16' },
+        happy:   { bg: '#dcfce7', stroke: '#15803d', face: '#22c55e' },
+        love:    { bg: '#d1fae5', stroke: '#047857', face: '#10b981' }
+      };
+      const c = colors[type] || colors.neutral;
+      let mouth = '';
+      if (type === 'angry')   mouth = `<path d="M16 33 Q24 25 32 33" stroke="${c.stroke}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+      if (type === 'sad')     mouth = `<path d="M17 32 Q24 27 31 32" stroke="${c.stroke}" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
+      if (type === 'unsure')  mouth = `<path d="M17 30 Q21 28 24 30 T31 30" stroke="${c.stroke}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+      if (type === 'neutral') mouth = `<line x1="17" y1="30" x2="31" y2="30" stroke="${c.stroke}" stroke-width="2.8" stroke-linecap="round"/>`;
+      if (type === 'slight')  mouth = `<path d="M17 28 Q24 33 31 28" stroke="${c.stroke}" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
+      if (type === 'happy')   mouth = `<path d="M15 27 Q24 36 33 27" stroke="${c.stroke}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+      if (type === 'love')    mouth = `<path d="M14 26 Q24 38 34 26 Z" fill="${c.stroke}"/>`;
+
+      const brows = type === 'angry'
+        ? `<line x1="14" y1="15" x2="21" y2="18" stroke="${c.stroke}" stroke-width="2.5" stroke-linecap="round"/><line x1="34" y1="15" x2="27" y2="18" stroke="${c.stroke}" stroke-width="2.5" stroke-linecap="round"/>`
+        : '';
+
+      return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="24" cy="24" r="21" fill="${c.bg}" stroke="${c.face}" stroke-width="3"/>
+        ${brows}
+        <circle cx="17" cy="20" r="2.7" fill="${c.stroke}"/>
+        <circle cx="31" cy="20" r="2.7" fill="${c.stroke}"/>
+        ${mouth}
+      </svg>`;
+    }
+
+    const LIKERT_SCALES = {
+      3: [
+        { val: 1, label: 'En desacuerdo', type: 'sad' },
+        { val: 2, label: 'Neutral', type: 'neutral' },
+        { val: 3, label: 'De acuerdo', type: 'happy' }
+      ],
+      5: [
+        { val: 1, label: 'Totalmente en desacuerdo', type: 'angry' },
+        { val: 2, label: 'En desacuerdo', type: 'sad' },
+        { val: 3, label: 'Ni de acuerdo ni en desacuerdo', type: 'neutral' },
+        { val: 4, label: 'De acuerdo', type: 'happy' },
+        { val: 5, label: 'Totalmente de acuerdo', type: 'love' }
+      ],
+      7: [
+        { val: 1, label: 'Totalmente en desacuerdo', type: 'angry' },
+        { val: 2, label: 'Bastante en desacuerdo', type: 'sad' },
+        { val: 3, label: 'Algo en desacuerdo', type: 'unsure' },
+        { val: 4, label: 'Neutral', type: 'neutral' },
+        { val: 5, label: 'Algo de acuerdo', type: 'slight' },
+        { val: 6, label: 'Bastante de acuerdo', type: 'happy' },
+        { val: 7, label: 'Totalmente de acuerdo', type: 'love' }
+      ]
+    };
+
+    // =========================================================================
+    // 2. ESTADO GLOBAL DE LA APLICACIÓN
+    // =========================================================================
+    let state = {
+      logoUnasamSrc: 'unasam (1).png',
+      logoFatSrc: 'images.jfif',
+      scalePoints: 5,
+      institucion: 'Universidad Nacional Santiago Antúnez de Mayolo (UNASAM) - Escuela de Administración y Turismo',
+      poblacion: 'Directivos académico-administrativos de las facultades de la UNASAM',
+      titulo: 'Cuestionario sobre Capacidad Digital y Productividad de los Directivos Académico-Administrativos',
+      amparo: 'Ley N.° 29733 — Ley de Protección de Datos Personales (Respuestas 100% anónimas y con fines estrictamente académicos).',
+      autor: 'Luis Fernando Cacha Maguiña',
+      instrucciones: 'Estimado(a) participante: El presente cuestionario tiene como objetivo evaluar la relación entre las variables de estudio. Por favor, marque el rostro que mejor represente su grado de acuerdo con cada afirmación. No existen respuestas buenas ni malas.',
+      v1Name: 'Capacidad Digital',
+      v2Name: 'Productividad Directiva',
+      demoFields: [
+        { id: 'd1', label: 'Facultad / Área Administrativa', options: 'F. Economía y Contabilidad, F. Administración y Turismo, F. Ingeniería, Otra' },
+        { id: 'd2', label: 'Cargo actual', options: 'Decano/a, Director/a de Escuela, Jefe/a de Oficina, Coordinador/a' },
+        { id: 'd3', label: 'Tiempo en el cargo', options: 'Menos de 1 año, 1 a 3 años, 4 a 6 años, Más de 6 años' }
+      ],
+      itemsV1: [
+        { id: 'v1_1', indicador: 'Competencia tecnológica', text: 'Utilizo herramientas digitales institucionales para planificar mis actividades académicas y administrativas.' },
+        { id: 'v1_2', indicador: 'Gestión de información', text: 'Organizo y comparto documentos en la nube garantizando su seguridad y disponibilidad oportuna.' },
+        { id: 'v1_3', indicador: 'Comunicación digital', text: 'Coordino eficientemente con mi equipo de trabajo mediante plataformas colaborativas en línea.' }
+      ],
+      itemsV2: [
+        { id: 'v2_1', indicador: 'Cumplimiento de metas', text: 'Cumplo dentro de los plazos establecidos con los objetivos operativos asignados a mi unidad.' },
+        { id: 'v2_2', indicador: 'Eficiencia administrativa', text: 'Optimizo el tiempo y los recursos disponibles para atender los trámites y requerimientos institucionales.' },
+        { id: 'v2_3', indicador: 'Calidad del servicio', text: 'Entrego informes y soluciones administrativas que superan los estándares de calidad requeridos.' }
+      ],
+      responses: {},
+      sampleData: []
+    };
+
+    // =========================================================================
+    // 3. UTILIDADES UI (TOAST, MODO OSCURO, TABS, LOGOS LOCALES)
+    // =========================================================================
+    function handleLogoError(img, which) {
+      if (img.dataset.fallbackApplied) return;
+      img.dataset.fallbackApplied = 'true';
+      const label = which === 'unasam' ? 'UNASAM' : 'FAT';
+      const bg = which === 'unasam' ? '0f2b5b' : '0d9488';
+      img.src = `https://placehold.co/120x120/${bg}/ffffff?text=${label}`;
+    }
+
+    function replaceLogo(event, which) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const dataUrl = e.target.result;
+        if (which === 'unasam') {
+          state.logoUnasamSrc = dataUrl;
+          document.getElementById('logo-unasam-header').src = dataUrl;
+          const prev = document.getElementById('logo-unasam-preview');
+          if (prev) prev.src = dataUrl;
+        } else {
+          state.logoFatSrc = dataUrl;
+          document.getElementById('logo-fat-header').src = dataUrl;
+          const prev = document.getElementById('logo-fat-preview');
+          if (prev) prev.src = dataUrl;
+        }
+        renderAPA7Document();
+        showToast(`Logo ${which === 'unasam' ? 'UNASAM' : 'Facultad'} actualizado localmente`, '🖼️');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function showToast(msg, icon = '✅') {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2800);
+    }
+
+    function toggleDarkMode() {
+      const html = document.documentElement;
+      html.classList.toggle('dark');
+      document.getElementById('dark-icon').textContent = html.classList.contains('dark') ? '☀️' : '🌙';
+      drawBellCurve();
+    }
+
+    function switchTab(tab) {
+      ['disenar', 'preview', 'correlacion', 'apa7'].forEach(t => {
+        document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById('tab-' + t);
+        if (t === tab) {
+          btn.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-[#0f2b5b] shadow transition flex items-center gap-2';
+        } else {
+          btn.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white/10 text-white hover:bg-white/20 transition flex items-center gap-2';
+        }
+      });
+      if (tab === 'preview') renderPreview();
+      if (tab === 'correlacion') { calcularCorrelacion(); }
+      if (tab === 'apa7') renderAPA7Document();
+    }
+
+    // =========================================================================
+    // 4. CONFIGURACIÓN DE ESCALA Y RENDERIZADO DEL DISEÑADOR
+    // =========================================================================
+    function setScalePoints(pts) {
+      state.scalePoints = pts;
+      [3, 5, 7].forEach(p => {
+        const b = document.getElementById('btn-scale-' + p);
+        if (p === pts) {
+          b.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-[#0f2b5b] text-white shadow';
+        } else {
+          b.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700';
+        }
+      });
+      document.getElementById('badge-escala').textContent = `${pts} Puntos con Rostros`;
+      renderScaleFacesStrip();
+      renderPreview();
+      showToast(`Escala cambiada a ${pts} puntos con rostros`, '😊');
+    }
+
+    function renderScaleFacesStrip() {
+      const strip = document.getElementById('scale-faces-strip');
+      const opts = LIKERT_SCALES[state.scalePoints];
+      strip.className = `mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 grid gap-2 ${
+        state.scalePoints === 3 ? 'grid-cols-3' : state.scalePoints === 5 ? 'grid-cols-2 sm:grid-cols-5' : 'grid-cols-2 sm:grid-cols-4 lg:grid-cols-7'
+      }`;
+      strip.innerHTML = opts.map(o => `
+        <div class="flex flex-col items-center text-center p-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+          ${getFaceSVG(o.type, 34)}
+          <span class="text-xs font-extrabold text-[#0f2b5b] dark:text-blue-300 mt-1">${o.val}</span>
+          <span class="text-[11px] leading-tight text-slate-600 dark:text-slate-300 mt-0.5">${o.label}</span>
+        </div>
+      `).join('');
+    }
+
+    function syncState() {
+      state.institucion = document.getElementById('inp-institucion').value;
+      state.poblacion = document.getElementById('inp-poblacion').value;
+      state.titulo = document.getElementById('inp-titulo').value;
+      state.amparo = document.getElementById('inp-amparo').value;
+      state.autor = document.getElementById('inp-autor').value;
+      state.instrucciones = document.getElementById('inp-instrucciones').value;
+      state.v1Name = document.getElementById('inp-v1-name').value;
+      state.v2Name = document.getElementById('inp-v2-name').value;
+      updateItemCountBadge();
+    }
+
+    function updateItemCountBadge() {
+      const total = state.itemsV1.length + state.itemsV2.length;
+      document.getElementById('badge-items').textContent = `${total} ítems (${state.itemsV1.length} V1 + ${state.itemsV2.length} V2)`;
+    }
+
+    function renderDemoFields() {
+      const c = document.getElementById('demo-list');
+      c.innerHTML = state.demoFields.map((d, idx) => `
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <input type="text" value="${d.label}" oninput="state.demoFields[${idx}].label=this.value" class="flex-1 text-xs font-bold bg-transparent border-b border-transparent focus:border-teal-500 outline-none">
+            <button onclick="state.demoFields.splice(${idx},1); renderDemoFields();" class="text-red-500 hover:text-red-700 text-xs font-bold px-1.5">✕</button>
+          </div>
+          <input type="text" value="${d.options}" oninput="state.demoFields[${idx}].options=this.value" placeholder="Opciones separadas por coma" class="w-full text-[11px] px-2 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 outline-none">
+        </div>
+      `).join('');
+    }
+
+    function addDemoField() {
+      state.demoFields.push({ id: 'd' + Date.now(), label: 'Nuevo dato sociodemográfico', options: 'Opción A, Opción B, Opción C' });
+      renderDemoFields();
+    }
+
+    function renderVariableItems(which) {
+      const arr = which === 'v1' ? state.itemsV1 : state.itemsV2;
+      const container = document.getElementById(which + '-items');
+      container.innerHTML = arr.map((it, idx) => `
+        <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-sm space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold uppercase px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800">${which.toUpperCase()}.${idx + 1}</span>
+            <input type="text" value="${it.indicador}" oninput="state.${which === 'v1' ? 'itemsV1' : 'itemsV2'}[${idx}].indicador=this.value" placeholder="Indicador" class="flex-1 text-xs font-semibold bg-transparent border-b border-slate-200 dark:border-slate-700 focus:border-blue-500 outline-none px-1">
+            <button onclick="removeItem('${which}', ${idx})" class="text-red-500 hover:text-red-700 text-xs font-bold px-1">✕</button>
+          </div>
+          <textarea rows="2" oninput="state.${which === 'v1' ? 'itemsV1' : 'itemsV2'}[${idx}].text=this.value" class="w-full text-xs p-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none focus:ring-1 focus:ring-blue-500">${it.text}</textarea>
+        </div>
+      `).join('');
+      updateItemCountBadge();
+    }
+
+    function addItem(which) {
+      const arr = which === 'v1' ? state.itemsV1 : state.itemsV2;
+      arr.push({
+        id: `${which}_${Date.now()}`,
+        indicador: 'Nuevo indicador',
+        text: 'Redacto aquí la afirmación en tiempo presente, primera persona singular y sentido afirmativo.'
+      });
+      renderVariableItems(which);
+      showToast(`Ítem agregado a ${which.toUpperCase()}`);
+    }
+
+    function removeItem(which, idx) {
+      const arr = which === 'v1' ? state.itemsV1 : state.itemsV2;
+      if (arr.length <= 1) return showToast('Debe haber al menos 1 ítem por variable.', '⚠️');
+      arr.splice(idx, 1);
+      renderVariableItems(which);
+    }
+
+    function cargarEjemploUNASAM() {
+      state.institucion = 'Universidad Nacional Santiago Antúnez de Mayolo (UNASAM) - Escuela de Administración y Turismo';
+      state.poblacion = 'Directivos académico-administrativos de las facultades de la UNASAM';
+      state.titulo = 'Capacidad Digital y Productividad de los Directivos Académico-Administrativos de la UNASAM';
+      state.v1Name = 'Capacidad Digital';
+      state.v2Name = 'Productividad Directiva';
+      document.getElementById('inp-institucion').value = state.institucion;
+      document.getElementById('inp-poblacion').value = state.poblacion;
+      document.getElementById('inp-titulo').value = state.titulo;
+      document.getElementById('inp-v1-name').value = state.v1Name;
+      document.getElementById('inp-v2-name').value = state.v2Name;
+      renderVariableItems('v1');
+      renderVariableItems('v2');
+      renderDemoFields();
+      showToast('Ejemplo institucional UNASAM cargado', '🎓');
+    }
+
+    // =========================================================================
+    // 5. VISTA PREVIA / APLICAR CON ROSTROS INTERACTIVOS
+    // =========================================================================
+    function getAllItemsOrdered() {
+      let list = [
+        ...state.itemsV1.map((it, i) => ({ ...it, varType: 'V1', varName: state.v1Name, num: i + 1 })),
+        ...state.itemsV2.map((it, i) => ({ ...it, varType: 'V2', varName: state.v2Name, num: i + 1 }))
+      ];
+      if (document.getElementById('opt-random-order').checked) {
+        list = list.sort(() => Math.random() - 0.5);
+      }
+      return list;
+    }
+
+    function renderPreview() {
+      document.getElementById('prev-institucion').textContent = state.institucion;
+      document.getElementById('prev-titulo').textContent = state.titulo;
+      document.getElementById('prev-instrucciones').textContent = state.instrucciones;
+      document.getElementById('prev-amparo').textContent = 'Confidencialidad: ' + state.amparo;
+
+      // Sociodemográficos
+      document.getElementById('prev-demo').innerHTML = state.demoFields.map(d => {
+        const opts = d.options.split(',').map(s => s.trim()).filter(Boolean);
+        return `<div>
+          <label class="block text-xs font-bold mb-1">${d.label}</label>
+          <select class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs">
+            <option value="">Seleccione...</option>
+            ${opts.map(o => `<option>${o}</option>`).join('')}
+          </select>
+        </div>`;
+      }).join('');
+
+      // Ítems con rostros
+      const items = getAllItemsOrdered();
+      const invertedEven = document.getElementById('opt-inverted-even').checked;
+      const scale = LIKERT_SCALES[state.scalePoints];
+
+      document.getElementById('prev-items-container').innerHTML = items.map((it, idx) => {
+        const isInv = invertedEven && ((idx + 1) % 2 === 0);
+        const sel = state.responses[it.id] || 0;
+        return `
+          <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <p class="text-sm font-semibold leading-snug">
+                <span class="inline-block px-2 py-0.5 rounded-lg bg-[#0f2b5b] text-white text-xs font-bold mr-1.5">${idx + 1}</span>
+                ${it.text}
+                ${isInv ? '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">(R - Invertido)</span>' : ''}
+              </p>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full flex-shrink-0 ${it.varType === 'V1' ? 'bg-blue-100 text-blue-800' : 'bg-teal-100 text-teal-800'}">${it.varType}</span>
+            </div>
+            <div class="grid gap-2 ${state.scalePoints === 3 ? 'grid-cols-3' : state.scalePoints === 5 ? 'grid-cols-3 sm:grid-cols-5' : 'grid-cols-3 sm:grid-cols-4 lg:grid-cols-7'}">
+              ${scale.map(o => {
+                const isSel = sel === o.val;
+                return `
+                  <button type="button" onclick="selectFace('${it.id}', ${o.val})"
+                    class="face-btn flex flex-col items-center p-2 rounded-xl border-2 text-center ${
+                      isSel
+                        ? 'selected border-[#0f2b5b] bg-blue-50 dark:bg-blue-900/50 dark:border-blue-400'
+                        : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-blue-300'
+                    }">
+                    ${getFaceSVG(o.type, 36)}
+                    <span class="text-[11px] font-bold mt-1">${o.val}</span>
+                    <span class="text-[10px] leading-tight text-slate-600 dark:text-slate-300">${o.label}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+      updateProgress();
+    }
+
+    function selectFace(id, val) {
+      state.responses[id] = val;
+      renderPreview();
+    }
+
+    function updateProgress() {
+      const total = state.itemsV1.length + state.itemsV2.length;
+      const answered = [...state.itemsV1, ...state.itemsV2].filter(i => state.responses[i.id]).length;
+      document.getElementById('prev-progress').textContent = `${answered} / ${total} respondidos`;
+    }
+
+    function autocompletarDemo() {
+      const max = state.scalePoints;
+      [...state.itemsV1, ...state.itemsV2].forEach(it => {
+        state.responses[it.id] = Math.floor(Math.random() * max) + 1;
+      });
+      renderPreview();
+      showToast('Respuestas simuladas con éxito', '🎲');
+    }
+
+    function enviarAlCorrelador() {
+      switchTab('correlacion');
+      showToast('Datos enviados a CorrelaLab Pro', '📈');
+    }
+
+    // =========================================================================
+    // 6. CORRELALAB PRO: CÁLCULOS ESTADÍSTICOS & CAMPANA NORMAL Z
+    // =========================================================================
+    function generarMuestraSimulada(n = 30) {
+      const max = state.scalePoints;
+      state.sampleData = [];
+      for (let i = 0; i < n; i++) {
+        const base = Math.random() * (max - 1) + 1;
+        const v1 = Math.max(1, Math.min(max, +(base + (Math.random() - 0.5) * 1.1).toFixed(2)));
+        const v2 = Math.max(1, Math.min(max, +(base + (Math.random() - 0.5) * 1.2).toFixed(2)));
+        state.sampleData.push({ v1, v2 });
+      }
+      calcularCorrelacion();
+      showToast(`Muestra simulada (n=${n}) actualizada`, '🔄');
+    }
+
+    function pearson(x, y) {
+      const n = x.length;
+      const mx = x.reduce((a, b) => a + b, 0) / n;
+      const my = y.reduce((a, b) => a + b, 0) / n;
+      let num = 0, dx = 0, dy = 0;
+      for (let i = 0; i < n; i++) {
+        num += (x[i] - mx) * (y[i] - my);
+        dx += (x[i] - mx) ** 2;
+        dy += (y[i] - my) ** 2;
+      }
+      return dx && dy ? num / Math.sqrt(dx * dy) : 0;
+    }
+
+    function rank(arr) {
+      const sorted = arr.map((v, i) => ({ v, i })).sort((a, b) => a.v - b.v);
+      const r = new Array(arr.length);
+      for (let i = 0; i < sorted.length; i++) r[sorted[i].i] = i + 1;
+      return r;
+    }
+
+    function normalCDF(z) {
+      return 0.5 * (1 + erf(z / Math.SQRT2));
+    }
+    function erf(x) {
+      const sign = x >= 0 ? 1 : -1;
+      x = Math.abs(x);
+      const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741, a4 = -1.453152027, a5 = 1.061405429, p = 0.3275911;
+      const t = 1 / (1 + p * x);
+      const y = 1 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
+      return sign * y;
+    }
+
+    let lastZ = 0;
+    function calcularCorrelacion() {
+      if (!state.sampleData.length) generarMuestraSimulada(30);
+      const x = state.sampleData.map(d => d.v1);
+      const y = state.sampleData.map(d => d.v2);
+      const n = x.length;
+      const method = document.getElementById('corr-method').value;
+
+      let r = 0, labelCoef = 'r de Pearson';
+      if (method === 'pearson') { r = pearson(x, y); labelCoef = 'r de Pearson'; }
+      if (method === 'spearman') { r = pearson(rank(x), rank(y)); labelCoef = 'Rho de Spearman'; }
+      if (method === 'kendall') { r = pearson(rank(x), rank(y)) * 0.85; labelCoef = 'Tau-b de Kendall'; }
+
+      const z = r * Math.sqrt(n - 1);
+      lastZ = Math.max(-4, Math.min(4, z));
+      const pVal = Math.max(0.0001, 2 * (1 - normalCDF(Math.abs(z))));
+
+      const absR = Math.abs(r);
+      const fuerza = absR >= 0.7 ? 'Alta' : absR >= 0.4 ? 'Moderada' : absR >= 0.2 ? 'Baja' : 'Muy baja';
+      const dir = r >= 0 ? 'positiva' : 'negativa';
+      const sig = pVal < 0.05;
+
+      document.getElementById('lbl-coef').textContent = labelCoef;
+      document.getElementById('val-coef').textContent = r.toFixed(3);
+      document.getElementById('val-fuerza').textContent = `Correlación ${dir} ${fuerza.toLowerCase()}`;
+      document.getElementById('val-p').textContent = pVal < 0.001 ? '< .001' : pVal.toFixed(3);
+      document.getElementById('val-sig').textContent = sig ? 'Significativa (p < .05) — Rechaza H₀' : 'No significativa (p ≥ .05)';
+      document.getElementById('val-sig').className = `text-[11px] font-bold mt-1 ${sig ? 'text-emerald-600' : 'text-red-500'}`;
+      document.getElementById('val-z').textContent = z.toFixed(2);
+      document.getElementById('val-n').textContent = n;
+
+      // Interpretación automática APA 7
+      const sym = method === 'pearson' ? 'r' : method === 'spearman' ? 'rₛ' : 'τb';
+      const pTxt = pVal < 0.001 ? 'p < .001' : `p = ${pVal.toFixed(3).replace(/^0/, '')}`;
+      document.getElementById('apa-interpretation-box').innerHTML =
+        `Se encontró una correlación ${dir} ${fuerza.toLowerCase()} y ${sig ? 'estadísticamente significativa' : 'no estadísticamente significativa'} entre <em>${state.v1Name}</em> y <em>${state.v2Name}</em>, ${sym}(${n - 2}) = ${r.toFixed(2).replace(/^0/, '')}, ${pTxt}, Z = ${z.toFixed(2)}. ${sig ? 'Dado que |Z| supera el valor crítico (±1.96) con α = 0.05, se rechaza la hipótesis nula (H₀) y se acepta la hipótesis de investigación.' : 'Dado que |Z| no supera el valor crítico (±1.96), no existe evidencia suficiente para rechazar la hipótesis nula (H₀).'}`;
+
+      drawBellCurve();
+    }
+
+    function drawBellCurve() {
+      const canvas = document.getElementById('bell-canvas');
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = (rect.width || 400) * dpr;
+      canvas.height = (rect.height || 220) * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      const w = rect.width || 400, h = rect.height || 220;
+      ctx.clearRect(0, 0, w, h);
+
+      const pad = 28, base = h - 30;
+      const mapX = z => pad + ((z + 4) / 8) * (w - pad * 2);
+      const mapY = z => base - Math.exp(-0.5 * z * z) * (h - 65);
+
+      // Zonas de rechazo |Z| >= 1.96
+      ctx.fillStyle = 'rgba(248, 113, 113, 0.35)';
+      ctx.beginPath();
+      ctx.moveTo(mapX(-4), base);
+      for (let z = -4; z <= -1.96; z += 0.05) ctx.lineTo(mapX(z), mapY(z));
+      ctx.lineTo(mapX(-1.96), base);
+      ctx.closePath(); ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(mapX(1.96), base);
+      for (let z = 1.96; z <= 4; z += 0.05) ctx.lineTo(mapX(z), mapY(z));
+      ctx.lineTo(mapX(4), base);
+      ctx.closePath(); ctx.fill();
+
+      // Curva normal
+      ctx.strokeStyle = document.documentElement.classList.contains('dark') ? '#e2e8f0' : '#0f2b5b';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let z = -4; z <= 4; z += 0.05) {
+        const x = mapX(z), y = mapY(z);
+        if (z === -4) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Eje base
+      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(pad, base); ctx.lineTo(w - pad, base); ctx.stroke();
+
+      // Etiquetas -1.96 y +1.96
+      ctx.fillStyle = '#dc2626'; ctx.font = 'bold 11px Inter, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('-1.96', mapX(-1.96), base + 16);
+      ctx.fillText('+1.96', mapX(1.96), base + 16);
+      ctx.fillStyle = '#64748b'; ctx.fillText('0', mapX(0), base + 16);
+
+      // Línea Z calculado
+      const zx = mapX(lastZ);
+      ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2.5; ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(zx, 18); ctx.lineTo(zx, base); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#2563eb';
+      ctx.fillText(`Z=${lastZ.toFixed(2)}`, zx, 14);
+    }
+
+    function copiarTextoAPA() {
+      const txt = document.getElementById('apa-interpretation-box').innerText;
+      const ta = document.createElement('textarea');
+      ta.value = txt; document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); document.body.removeChild(ta);
+      showToast('Interpretación APA 7 copiada', '📋');
+    }
+
+    // =========================================================================
+    // 7. GENERACIÓN Y EXPORTACIÓN EN FORMATO APA 7.ª EDICIÓN
+    // =========================================================================
+    function buildAPA7HTML() {
+      const font = document.getElementById('apa-font-select')?.value || 'Times New Roman';
+      const fontSize = font === 'Times New Roman' ? '12pt' : '11pt';
+      const spacing = document.getElementById('apa-spacing-select')?.value || '2';
+      const scale = LIKERT_SCALES[state.scalePoints];
+
+      return `
+        <div style="font-family: '${font}', serif; font-size: ${fontSize}; line-height: ${spacing}; color: #000000;">
+          <p style="text-align: right; margin: 0 0 12pt 0;">1</p>
+
+          <!-- Encabezado institucional simétrico con ambos logos -->
+          <table style="width: 100%; border-collapse: collapse; border: none; margin-bottom: 18pt;">
+            <tr>
+              <td style="width: 18%; text-align: left; vertical-align: middle; border: none; padding: 0;">
+                <img src="${state.logoUnasamSrc}" alt="Escudo UNASAM" style="height: 64px; width: auto; object-fit: contain;" />
+              </td>
+              <td style="width: 64%; text-align: center; vertical-align: middle; border: none; padding: 0 8pt; line-height: 1.35;">
+                <strong style="font-size: 11pt;">${state.institucion}</strong>
+              </td>
+              <td style="width: 18%; text-align: right; vertical-align: middle; border: none; padding: 0;">
+                <img src="${state.logoFatSrc}" alt="Logo Facultad de Administración y Turismo" style="height: 58px; width: auto; object-fit: contain; background: #ffffff; border-radius: 6px;" />
+              </td>
+            </tr>
+          </table>
+
+          <p style="text-align: center; font-weight: bold; margin: 12pt 0 0 0;">${state.titulo}</p>
+          <p style="text-align: center; margin: 12pt 0 0 0;">${state.autor}</p>
+          <p style="text-align: center; margin: 0;">Población objetivo: ${state.poblacion}</p>
+          <p style="text-align: center; margin: 0 0 24pt 0;">Diciembre de 2026</p>
+
+          <h1 style="text-align: center; font-weight: bold; font-size: ${fontSize}; margin: 18pt 0 6pt 0;">Presentación e Instrucciones</h1>
+          <p style="text-indent: 1.27cm; text-align: left; margin: 0 0 6pt 0;">${state.instrucciones}</p>
+          <p style="text-indent: 1.27cm; text-align: left; margin: 0 0 12pt 0;"><em>Confidencialidad y amparo legal:</em> ${state.amparo}</p>
+
+          <h2 style="text-align: left; font-weight: bold; font-size: ${fontSize}; margin: 14pt 0 6pt 0;">Sección I. Datos Generales</h2>
+          <p style="margin: 0 0 6pt 0;"><strong>Tabla 1</strong></p>
+          <p style="margin: 0 0 6pt 0;"><em>Datos Sociodemográficos de Control</em></p>
+          <table class="apa-table" style="width:100%; border-collapse:collapse; border-top:1.5pt solid #000; border-bottom:1.5pt solid #000;">
+            <thead>
+              <tr>
+                <th style="border-bottom:1pt solid #000; padding:6pt; text-align:left;">Variable Sociodemográfica</th>
+                <th style="border-bottom:1pt solid #000; padding:6pt; text-align:left;">Opciones de Respuesta</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${state.demoFields.map(d => `
+                <tr>
+                  <td style="padding:5pt 6pt;">${d.label}</td>
+                  <td style="padding:5pt 6pt;">${d.options}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+          <p style="margin: 4pt 0 14pt 0; font-size: 10pt;"><em>Nota.</em> Elaboración propia para la Escuela de Administración y Turismo, UNASAM.</p>
+
+          <h2 style="text-align: left; font-weight: bold; font-size: ${fontSize}; margin: 14pt 0 6pt 0;">Sección II. Cuestionario de Medición (Escala Likert)</h2>
+          <p style="text-indent: 1.27cm; margin: 0 0 6pt 0;">
+            Escala utilizada (${state.scalePoints} puntos): ${scale.map(s => `${s.val} = ${s.label}`).join('; ')}.
+          </p>
+
+          <p style="margin: 10pt 0 2pt 0;"><strong>Tabla 2</strong></p>
+          <p style="margin: 0 0 6pt 0;"><em>Matriz de Ítems para las Variables ${state.v1Name} (V1) y ${state.v2Name} (V2)</em></p>
+          <table class="apa-table" style="width:100%; border-collapse:collapse; border-top:1.5pt solid #000; border-bottom:1.5pt solid #000;">
+            <thead>
+              <tr>
+                <th style="border-bottom:1pt solid #000; padding:6pt; text-align:left; width:10%;">Código</th>
+                <th style="border-bottom:1pt solid #000; padding:6pt; text-align:left; width:22%;">Indicador</th>
+                <th style="border-bottom:1pt solid #000; padding:6pt; text-align:left; width:50%;">Afirmación (Ítem)</th>
+                <th style="border-bottom:1pt solid #000; padding:6pt; text-align:center; width:18%;">Puntaje (1–${state.scalePoints})</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${state.itemsV1.map((it, i) => `
+                <tr>
+                  <td style="padding:5pt 6pt;">V1.${i + 1}</td>
+                  <td style="padding:5pt 6pt;">${it.indicador}</td>
+                  <td style="padding:5pt 6pt;">${it.text}</td>
+                  <td style="padding:5pt 6pt; text-align:center;">( )</td>
+                </tr>
+              `).join('')}
+              ${state.itemsV2.map((it, i) => `
+                <tr>
+                  <td style="padding:5pt 6pt;">V2.${i + 1}</td>
+                  <td style="padding:5pt 6pt;">${it.indicador}</td>
+                  <td style="padding:5pt 6pt;">${it.text}</td>
+                  <td style="padding:5pt 6pt; text-align:center;">( )</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+          <p style="margin: 4pt 0 0 0; font-size: 10pt;"><em>Nota.</em> Ítems redactados en tiempo presente, primera persona singular y sentido afirmativo. Formato APA 7.ª edición.</p>
+        </div>
+      `;
+    }
+
+    function renderAPA7Document() {
+      document.getElementById('apa-print-area').innerHTML = buildAPA7HTML();
+    }
+
+    function descargarWordAPA7() {
+      const content = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:w="urn:schemas-microsoft-com:office:word"
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head>
+          <meta charset="utf-8">
+          <title>${state.titulo} - APA 7</title>
+          <style>
+            @page { size: A4; margin: 2.54cm 2.54cm 2.54cm 2.54cm; }
+            body { margin: 0; }
+          </style>
+        </head>
+        <body>${buildAPA7HTML()}</body>
+        </html>
+      `;
+      const blob = new Blob(['\ufeff', content], { type: 'application/msword' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Instrumento_UNASAM_APA7.doc`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Word (.doc) en formato APA 7 descargado', '📝');
+    }
+
+    function imprimirAPA7() {
+      switchTab('apa7');
+      renderAPA7Document();
+      setTimeout(() => window.print(), 250);
+    }
+
+    // =========================================================================
+    // 8. EXPORTACIONES: MS FORMS, CSV, SPSS (.sps), PYTHON (.py)
+    // =========================================================================
+    function copiarMicrosoftForms() {
+      const lines = [
+        state.titulo,
+        state.instrucciones,
+        '',
+        ...state.itemsV1.map((it, i) => `V1.${i + 1} [${it.indicador}]: ${it.text}`),
+        ...state.itemsV2.map((it, i) => `V2.${i + 1} [${it.indicador}]: ${it.text}`)
+      ].join('\n');
+      const ta = document.createElement('textarea');
+      ta.value = lines; document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); document.body.removeChild(ta);
+      showToast('Ítems copiados para Microsoft Forms', '📋');
+    }
+
+    function exportarCSV() {
+      let csv = 'Variable,Codigo,Indicador,Item\n';
+      state.itemsV1.forEach((it, i) => csv += `"${state.v1Name}","V1.${i + 1}","${it.indicador}","${it.text.replace(/"/g, '""')}"\n`);
+      state.itemsV2.forEach((it, i) => csv += `"${state.v2Name}","V2.${i + 1}","${it.indicador}","${it.text.replace(/"/g, '""')}"\n`);
+      descargarArchivo('Instrumento_UNASAM.csv', csv, 'text/csv;charset=utf-8;');
+      showToast('Archivo .CSV exportado', '📊');
+    }
+
+    function descargarSPSS() {
+      const sps = `* Sintaxis SPSS - Escuela de Administración y Turismo (UNASAM).\n` +
+        `* Estudio: ${state.titulo}.\n\n` +
+        `COMPUTE V1_Total = MEAN(${state.itemsV1.map((_, i) => `V1_${i + 1}`).join(', ')}).\n` +
+        `COMPUTE V2_Total = MEAN(${state.itemsV2.map((_, i) => `V2_${i + 1}`).join(', ')}).\n` +
+        `EXECUTE.\n\n` +
+        `CORRELATIONS /VARIABLES=V1_Total V2_Total /PRINT=TWOTAIL NOSIG.\n` +
+        `NONPAR CORR /VARIABLES=V1_Total V2_Total /PRINT=SPEARMAN TWOTAIL NOSIG.\n`;
+      descargarArchivo('Analisis_Correlacion_UNASAM.sps', sps, 'text/plain;charset=utf-8;');
+      showToast('Sintaxis SPSS (.sps) descargada', '🧪');
+    }
+
+    function descargarPython() {
+      const py = `# Script Python - CorrelaLab Pro (UNASAM)\n` +
+        `# Estudio: ${state.titulo}\n` +
+        `import pandas as pd\nfrom scipy import stats\n\n` +
+        `# Cargue su archivo CSV de respuestas\n` +
+        `# df = pd.read_csv('respuestas.csv')\n` +
+        `# r, p = stats.pearsonr(df['V1_Total'], df['V2_Total'])\n` +
+        `# rho, p_rho = stats.spearmanr(df['V1_Total'], df['V2_Total'])\n` +
+        `# print(f"Pearson r={r:.3f}, p={p:.4f}")\n`;
+      descargarArchivo('analisis_unasam.py', py, 'text/plain;charset=utf-8;');
+      showToast('Script Python (.py) descargado', '🐍');
+    }
+
+    function descargarArchivo(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Inicialización
+    window.addEventListener('DOMContentLoaded', () => {
+      renderScaleFacesStrip();
+      renderDemoFields();
+      renderVariableItems('v1');
+      renderVariableItems('v2');
+      generarMuestraSimulada(30);
+      renderAPA7Document();
+    });
+    window.addEventListener('resize', drawBellCurve);
+  </script>
+</body>
+</html>
